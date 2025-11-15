@@ -22,6 +22,3 @@ class MessageSerializer(serializers.ModelSerializer):
         model = Message
         fields = ["id", "conversation", "sender", "text", "created_at"]
         red_only_fields = ["sender", "conversation"]
-   
-   
-   
