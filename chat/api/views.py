@@ -31,13 +31,13 @@ class CreateConversationView(APIView):
 
         target_user_id = serializer.validated_data["user_id"]
 
-        # چک وجود کاربر
+        
         try:
             other_user = Account.objects.get(id=target_user_id)
         except Account.DoesNotExist:
             return Response({"error": "User not found"}, status=404)
 
-        # بررسی وجود کانورسیشن قبلی
+       
         conversation = (
             Conversation.objects
             .filter(participants=request.user)
@@ -98,9 +98,9 @@ class SendMessageView(APIView):
         return Response(MessageSerializer(message).data)
 
 
-# -----------------------------
+
 # List Messages
-# -----------------------------
+
 class MessageListView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -128,7 +128,7 @@ class UnreadMessagesView(APIView):
         unread_messages = Message.objects.filter(
             conversation__participants=request.user,
             is_read=False
-        ).exclude(sender=request.user)  # فقط پیام‌هایی که کاربر نفرستاده است
+        ).exclude(sender=request.user)  
 
         return Response(MessageSerializer(unread_messages, many=True).data)
     
