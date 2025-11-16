@@ -29,3 +29,26 @@ class Message(models.Model):
 
     def __str__(self):
         return f"{self.sender.email}: {self.text[:20]}"
+    
+    
+    
+    
+class Message(models.Model):
+    conversation = models.ForeignKey(
+        Conversation,
+        related_name="messages",
+        on_delete=models.CASCADE
+    )
+    sender = models.ForeignKey(
+        User,
+        related_name="sent_messages",
+        on_delete=models.CASCADE
+    )
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # 🔥 فیلد جدید
+    is_read = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.sender.email}: {self.text[:20]}"
