@@ -1,3 +1,42 @@
-venv
-db*.sqlite
-*/__pycache__/*
+# Python cache
+**/__pycache__/
+db.sqlite3
+
+*.pyc
+*.pyo
+*.pyd
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+
+# Logs
+*.log
+
+# Django stuff
+staticfiles/
+media/
+
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+
+# VSCode
+.vscode/
+
+# PyCharm
+.idea/
