@@ -118,3 +118,29 @@ class MessageListView(APIView):
 
         messages = conversation.messages.order_by("created_at")
         return Response(MessageSerializer(messages, many=True).data)
+
+
+
+class UnreadMessagesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        unread_messages = Message.objects.filter(
+            conversation__participants=request.user,
+            is_read=False
+        ).exclude(sender=request.user)  # فقط پیام‌هایی که کاربر نفرستاده است
+
+        return Response(MessageSerializer(unread_messages, many=True).data)
+    
+    
+    
+class MarkMessagesAsReadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        Message.objects.filter(
+            conversation__participants=request.user,
+            is_read=False
+        ).exclude(sender=request.user).update(is_read=True)
+
+        return Response({"status": "all messages marked as read"})

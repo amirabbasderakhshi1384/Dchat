@@ -3,7 +3,10 @@ from chat.api.views import (
     CreateConversationView,
     ConversationListView,
     SendMessageView,
-    MessageListView
+    MessageListView,
+    UnreadMessagesView,
+    MarkMessagesAsReadView
+    
 )
 
 urlpatterns = [
@@ -11,4 +14,9 @@ urlpatterns = [
     path('create/', CreateConversationView.as_view()),  # ساخت کانورسیشن
     path('<int:conversation_id>/messages/', MessageListView.as_view()),  # دریافت پیام‌ها
     path('<int:conversation_id>/send/', SendMessageView.as_view()),  # ارسال پیام
+    path('notifications/unread/', UnreadMessagesView.as_view()),  # دریافت پیام‌های جدید
+    path('notifications/read/', MarkMessagesAsReadView.as_view()),  # علامت‌زدن پیام‌ها به عنوان خوانده شده
+
+
+
 ]
