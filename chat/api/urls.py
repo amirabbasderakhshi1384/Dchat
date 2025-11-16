@@ -1,7 +1,14 @@
 from django.urls import path
-from .views import ConversationListCreateView, MessageListCreateView
+from chat.api.views import (
+    CreateConversationView,
+    ConversationListView,
+    SendMessageView,
+    MessageListView
+)
 
 urlpatterns = [
-    path("", ConversationListCreateView.as_view(), name="conversation-list-create"),
-    path("<int:conversation_id>/messages/", MessageListCreateView.as_view(), name="messages-list-create"),
+    path('', ConversationListView.as_view()),  # لیست کانورسیشن‌ها
+    path('create/', CreateConversationView.as_view()),  # ساخت کانورسیشن
+    path('<int:conversation_id>/messages/', MessageListView.as_view()),  # دریافت پیام‌ها
+    path('<int:conversation_id>/send/', SendMessageView.as_view()),  # ارسال پیام
 ]

@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 
-class Accounts(AbstractUser):
+class Account(AbstractUser):
     email = models.EmailField(("email address"), unique=True)
     username = models.CharField(max_length=30, unique=True)
 
@@ -11,3 +11,5 @@ class Accounts(AbstractUser):
 
     def __str__(self):
         return self.email
+
+        

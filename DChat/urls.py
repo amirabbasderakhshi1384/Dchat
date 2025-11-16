@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework import permissions
@@ -17,10 +16,21 @@ schema_view = get_schema_view(
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/account/', include('account.urls')),
 
-   
-     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
-     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    # -------------------------
+    # Accounts API
+    # -------------------------
+    path('api/account/', include('account.api.urls')),
+
+    # -------------------------
+    # Conversation API (Chat App)
+    # -------------------------
+    path('api/chat/', include('chat.api.urls')),
+
+
+    # -------------------------
+    # Swagger / Redoc
+    # -------------------------
+    path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
+    path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
 ]
-

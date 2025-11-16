@@ -1,11 +1,11 @@
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 
 from account.models import Account
-from .models import Conversation, Message
-from .serializers import (
+from chat.models import Conversation, Message
+from chat.api.serializers import (
     ConversationSerializer,
     MessageSerializer,
     CreateConversationSerializer
@@ -19,7 +19,7 @@ from drf_yasg import openapi
 # Create or Get Conversation
 # -----------------------------
 class CreateConversationView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated,]
 
     @swagger_auto_schema(
         request_body=CreateConversationSerializer,

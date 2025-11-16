@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from models import Conversation, Message
+from chat.models import Conversation, Message
 from account.api.serializers import UserSerializer
 
 
@@ -21,4 +21,4 @@ class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
         fields = ["id", "conversation", "sender", "text", "created_at"]
-        red_only_fields = ["sender", "conversation"]
+        read_only_fields = ["sender", "conversation"]
