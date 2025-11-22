@@ -10,7 +10,7 @@ from chat.api.serializers import (
     MessageSerializer,
     CreateConversationSerializer
 )
-
+from chat.api.pagination import StandardResultsSetPagination
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 
@@ -59,13 +59,28 @@ class ConversationListView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
+        manual_parameters=[
+            openapi.Parameter(
+                'page',
+                openapi.IN_QUERY,
+                description="شماره صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+            openapi.Parameter(
+                'page_size',
+                openapi.IN_QUERY,
+                description="تعداد آیتم در هر صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+        ],
         responses={200: ConversationSerializer(many=True)}
     )
     def get(self, request):
-        conversations = request.user.conversations.all()
-        return Response(ConversationSerializer(conversations, many=True).data)
-
-
+        conversations = request.user.conversations.all().order_by("-created_at")
+        paginator = StandardResultsSetPagination()
+        result_page = paginator.paginate_queryset(conversations, request)
+        serializer = ConversationSerializer(result_page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 # -----------------------------
 # Send Message
 # -----------------------------
@@ -105,6 +120,20 @@ class MessageListView(APIView):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
+        manual_parameters=[
+            openapi.Parameter(
+                'page',
+                openapi.IN_QUERY,
+                description="شماره صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+            openapi.Parameter(
+                'page_size',
+                openapi.IN_QUERY,
+                description="تعداد آیتم در هر صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+        ],
         responses={200: MessageSerializer(many=True)}
     )
     def get(self, request, conversation_id):
@@ -116,22 +145,44 @@ class MessageListView(APIView):
         if request.user not in conversation.participants.all():
             return Response({"error": "Not allowed"}, status=403)
 
-        messages = conversation.messages.order_by("created_at")
-        return Response(MessageSerializer(messages, many=True).data)
+        messages = conversation.messages.order_by("-created_at")
+        paginator = StandardResultsSetPagination()
+        result_page = paginator.paginate_queryset(messages, request)
+        serializer = MessageSerializer(result_page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 
 
 
 class UnreadMessagesView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(
+        manual_parameters=[
+            openapi.Parameter(
+                'page',
+                openapi.IN_QUERY,
+                description="شماره صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+            openapi.Parameter(
+                'page_size',
+                openapi.IN_QUERY,
+                description="تعداد آیتم در هر صفحه",
+                type=openapi.TYPE_INTEGER
+            ),
+        ],
+        responses={200: MessageSerializer(many=True)}
+    )
     def get(self, request):
         unread_messages = Message.objects.filter(
             conversation__participants=request.user,
             is_read=False
-        ).exclude(sender=request.user)  
+        ).exclude(sender=request.user).order_by("-created_at")
 
-        return Response(MessageSerializer(unread_messages, many=True).data)
-    
+        paginator = StandardResultsSetPagination()
+        result_page = paginator.paginate_queryset(unread_messages, request)
+        serializer = MessageSerializer(result_page, many=True)
+        return paginator.get_paginated_response(serializer.data)
     
     
 class MarkMessagesAsReadView(APIView):
