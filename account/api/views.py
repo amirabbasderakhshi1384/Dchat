@@ -7,6 +7,9 @@ from account.api.serializers import RegisterSerializer, UserSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from account.api.permissions import IsOwner
+from rest_framework.permissions import IsAuthenticated
+
 
 
 class RegisterView(generics.CreateAPIView):
@@ -18,7 +21,7 @@ class RegisterView(generics.CreateAPIView):
 
 class ProfileView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsOwner]
 
     def get_object(self):
         return self.request.user

@@ -2,7 +2,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-
+from chat.api.permissions import IsConversationParticipant
 from account.models import Account
 from chat.models import Conversation, Message
 from chat.api.serializers import (
@@ -85,24 +85,12 @@ class ConversationListView(APIView):
 # Send Message
 # -----------------------------
 class SendMessageView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsConversationParticipant]
 
-    @swagger_auto_schema(
-        request_body=openapi.Schema(
-            type=openapi.TYPE_OBJECT,
-            properties={'text': openapi.Schema(type=openapi.TYPE_STRING)},
-            required=['text']
-        ),
-        responses={200: MessageSerializer}
-    )
+    @swagger_auto_schema(...)
     def post(self, request, conversation_id):
-        try:
-            conversation = Conversation.objects.get(id=conversation_id)
-        except Conversation.DoesNotExist:
-            return Response({"error": "Conversation not found"}, status=404)
-
-        if request.user not in conversation.participants.all():
-            return Response({"error": "Not allowed"}, status=403)
+        conversation = Conversation.objects.get(id=conversation_id)
+        self.check_object_permissions(request, conversation)
 
         message = Message.objects.create(
             conversation=conversation,
@@ -113,11 +101,10 @@ class SendMessageView(APIView):
         return Response(MessageSerializer(message).data)
 
 
-
 # List Messages
 
 class MessageListView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated,IsConversationParticipant]
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -137,13 +124,8 @@ class MessageListView(APIView):
         responses={200: MessageSerializer(many=True)}
     )
     def get(self, request, conversation_id):
-        try:
-            conversation = Conversation.objects.get(id=conversation_id)
-        except Conversation.DoesNotExist:
-            return Response({"error": "Conversation not found"}, status=404)
-
-        if request.user not in conversation.participants.all():
-            return Response({"error": "Not allowed"}, status=403)
+        conversation = Conversation.objects.get(id=conversation_id)
+        self.check_object_permissions(request, conversation)
 
         messages = conversation.messages.order_by("-created_at")
         paginator = StandardResultsSetPagination()
