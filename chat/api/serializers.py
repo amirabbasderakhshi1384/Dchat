@@ -17,8 +17,24 @@ class CreateConversationSerializer(serializers.Serializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     sender = UserSerializer(read_only=True)
+    text = serializers.SerializerMethodField()
 
     class Meta:
         model = Message
-        fields = ["id", "conversation", "sender", "text", "created_at", "is_read"]
-        read_only_fields = ["sender", "conversation"]
+        fields = [
+            "id",
+            "conversation",
+            "sender",
+            "text",
+            "created_at",
+            "is_read",
+            "is_deleted",
+        ]
+        read_only_fields = ["sender", "conversation", "is_deleted"]
+
+    def get_text(self, obj):
+        """if message delete user recive text """
+        if obj.is_deleted:
+            return "پیام پاک شد"
+        return obj.text
+

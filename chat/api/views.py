@@ -19,6 +19,14 @@ from drf_yasg import openapi
 # Create or Get Conversation
 # -----------------------------
 class CreateConversationView(APIView):
+    """
+    Handles the creation of a new conversation or retrieves an existing one.
+
+    - Requires authentication.
+    - Accepts a user ID to start a conversation with.
+    - If a conversation already exists between the authenticated user and the target user, it is returned.
+    - Otherwise, a new conversation is created.
+    """
     permission_classes = [IsAuthenticated,]
 
     @swagger_auto_schema(
@@ -56,6 +64,13 @@ class CreateConversationView(APIView):
 # List Conversations
 # -----------------------------
 class ConversationListView(APIView):
+    """
+    Retrieves a paginated list of conversations for the authenticated user.
+
+    - Requires authentication.
+    - Supports pagination with `page` and `page_size` query parameters.
+    - Returns conversations ordered by creation date (most recent first).
+    """
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
@@ -85,6 +100,13 @@ class ConversationListView(APIView):
 # Send Message
 # -----------------------------
 class SendMessageView(APIView):
+    """
+    Allows an authenticated user to send a message in a conversation.
+
+    - Requires authentication and conversation participation.
+    - Accepts the conversation ID and message text.
+    - Creates a new message in the specified conversation.
+    """
     permission_classes = [IsAuthenticated, IsConversationParticipant]
 
     @swagger_auto_schema(...)
@@ -102,9 +124,15 @@ class SendMessageView(APIView):
 
 
 # List Messages
-
 class MessageListView(APIView):
-    permission_classes = [IsAuthenticated,IsConversationParticipant]
+    """
+    Retrieves a paginated list of messages in a conversation.
+
+    - Requires authentication and conversation participation.
+    - Supports pagination with `page` and `page_size` query parameters.
+    - Returns messages ordered by creation date (most recent first).
+    """
+    permission_classes = [IsAuthenticated, IsConversationParticipant]
 
     @swagger_auto_schema(
         manual_parameters=[
@@ -136,6 +164,13 @@ class MessageListView(APIView):
 
 
 class UnreadMessagesView(APIView):
+    """
+    Retrieves a paginated list of unread messages for the authenticated user.
+
+    - Requires authentication.
+    - Supports pagination with `page` and `page_size` query parameters.
+    - Excludes messages sent by the authenticated user.
+    """
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
@@ -168,6 +203,13 @@ class UnreadMessagesView(APIView):
     
     
 class MarkMessagesAsReadView(APIView):
+    """
+    Marks all unread messages for the authenticated user as read.
+
+    - Requires authentication.
+    - Excludes messages sent by the authenticated user.
+    - Updates the `is_read` status of all unread messages.
+    """
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -177,3 +219,29 @@ class MarkMessagesAsReadView(APIView):
         ).exclude(sender=request.user).update(is_read=True)
 
         return Response({"status": "all messages marked as read"})
+    
+class DeleteMessageView(APIView):
+    """
+    Soft delete a message.
+    - Only the sender can delete the message.
+    - is_deleted = True
+    - text will be hidden through serializer
+    """
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, message_id):
+        try:
+            message = Message.objects.get(id=message_id)
+        except Message.DoesNotExist:
+            return Response({"error": "Message not found"}, status=404)
+
+        # فقط فرستنده پیام اجازه حذف دارد
+        if message.sender != request.user:
+            return Response({"error": "Not allowed"}, status=403)
+
+        # Soft Delete
+        message.is_deleted = True
+        message.text = ""
+        message.save()
+
+        return Response({"status": "Message deleted successfully"})

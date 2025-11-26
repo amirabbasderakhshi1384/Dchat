@@ -5,8 +5,8 @@ from chat.api.views import (
     SendMessageView,
     MessageListView,
     UnreadMessagesView,
-    MarkMessagesAsReadView
-    
+    MarkMessagesAsReadView ,
+    DeleteMessageView
 )
 
 urlpatterns = [
@@ -16,6 +16,7 @@ urlpatterns = [
     path('<int:conversation_id>/send/', SendMessageView.as_view()),  # ارسال پیام
     path('notifications/unread/', UnreadMessagesView.as_view()),  # دریافت پیام‌های جدید
     path('notifications/read/', MarkMessagesAsReadView.as_view()),  # علامت‌زدن پیام‌ها به عنوان خوانده شده
+    path("messages/<int:message_id>/delete/", DeleteMessageView.as_view(), name="delete-message"),
 
 
 

@@ -43,8 +43,19 @@ class Message(models.Model):
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
-    
     is_read = models.BooleanField(default=False)
 
+    
+    is_deleted = models.BooleanField(default=False)
+
+    def delete_message(self):
+        """
+        Soft delete the message.
+        """
+        self.text = "پیام پاک شد"
+        self.is_deleted = True
+        self.save()
+
     def __str__(self):
-        return f"{self.sender.email}: {self.text[:20]}"    
+        return f"{self.sender.email}: {self.text[:20]}"
+    
