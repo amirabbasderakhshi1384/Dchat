@@ -13,6 +13,11 @@ from rest_framework.permissions import IsAuthenticated
 
 
 class RegisterView(generics.CreateAPIView):
+    """_summary_
+
+    Args:
+        generics (_type_): _description_
+    """
     queryset = Account.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]  
@@ -20,6 +25,14 @@ class RegisterView(generics.CreateAPIView):
 
 
 class ProfileView(generics.RetrieveAPIView):
+    """_summary_
+
+    Args:
+        generics (_type_): _description_
+
+    Returns:
+        _type_: _description_
+    """
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated, IsOwner]
 
@@ -32,7 +45,14 @@ class ProfileView(generics.RetrieveAPIView):
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-   
+    """_summary_
+
+    Args:
+        TokenObtainPairSerializer (_type_): _description_
+
+    Returns:
+        _type_: _description_
+    """
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
